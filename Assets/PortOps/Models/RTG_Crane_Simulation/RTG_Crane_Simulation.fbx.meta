@@ -1,0 +1,326 @@
+fileFormatVersion: 2
+guid: eab7a84fa6f623146844ff36a85a8da1
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cab _ blue glass
+    second: {fileID: 2100000, guid: 40070efaea83a5a4e86e2035c87bdd8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cab | blue glass
+    second: {fileID: 2100000, guid: 40070efaea83a5a4e86e2035c87bdd8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control _ green
+    second: {fileID: 2100000, guid: ef73140d66cf6b547a6fc7ac247933af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control _ red
+    second: {fileID: 2100000, guid: baa9425440b2e4f45a9670f1c6c2a277, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control | green
+    second: {fileID: 2100000, guid: ef73140d66cf6b547a6fc7ac247933af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control | red
+    second: {fileID: 2100000, guid: baa9425440b2e4f45a9670f1c6c2a277, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crane _ safety orange
+    second: {fileID: 2100000, guid: f4f043dd8a703254dbae433d3df6806b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crane _ warm white
+    second: {fileID: 2100000, guid: 8dab022f8db850444b368fef148b59a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crane | safety orange
+    second: {fileID: 2100000, guid: f4f043dd8a703254dbae433d3df6806b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crane | warm white
+    second: {fileID: 2100000, guid: 8dab022f8db850444b368fef148b59a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Display _ cyan
+    second: {fileID: 2100000, guid: b58e34b2549e2a245b9bc90ffe1ec26e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Display | cyan
+    second: {fileID: 2100000, guid: b58e34b2549e2a245b9bc90ffe1ec26e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ brushed aluminium
+    second: {fileID: 2100000, guid: 78c36d122c7c71a4993cad9b952797a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ charcoal trim
+    second: {fileID: 2100000, guid: 843ed92b03bbf0f42a2ca41e5076ffd5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ display background
+    second: {fileID: 2100000, guid: 264dcc368dc6fab4a800d247090e9907, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ display cyan
+    second: {fileID: 2100000, guid: 5164744947b1e714aa911a2a187579e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ grey upholstery
+    second: {fileID: 2100000, guid: 27ba886645cd2484c9d85adc490c87f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior _ lettering
+    second: {fileID: 2100000, guid: 07a521dd753eb7f42bc24e371e6d6243, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | brushed aluminium
+    second: {fileID: 2100000, guid: 78c36d122c7c71a4993cad9b952797a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | charcoal trim
+    second: {fileID: 2100000, guid: 843ed92b03bbf0f42a2ca41e5076ffd5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | display background
+    second: {fileID: 2100000, guid: 264dcc368dc6fab4a800d247090e9907, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | display cyan
+    second: {fileID: 2100000, guid: 5164744947b1e714aa911a2a187579e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | grey upholstery
+    second: {fileID: 2100000, guid: 27ba886645cd2484c9d85adc490c87f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Interior | lettering
+    second: {fileID: 2100000, guid: 07a521dd753eb7f42bc24e371e6d6243, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ galvanized cable
+    second: {fileID: 2100000, guid: 0cec5cc361b11834d83dd8c086925817, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ graphite steel
+    second: {fileID: 2100000, guid: 7374d80534393f54b84b0149cbf505ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ off white
+    second: {fileID: 2100000, guid: ef72ccc23e780c34f89c7f487702775f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ port blue
+    second: {fileID: 2100000, guid: 8f029f8a33ddbc74e95783fd4d264f4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ safety yellow
+    second: {fileID: 2100000, guid: 9e3226572ab74f343a4d2a069725cb02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG _ tyre rubber
+    second: {fileID: 2100000, guid: c3373816c97cdba48a94df87c8379a51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | galvanized cable
+    second: {fileID: 2100000, guid: 0cec5cc361b11834d83dd8c086925817, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | graphite steel
+    second: {fileID: 2100000, guid: 7374d80534393f54b84b0149cbf505ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | off white
+    second: {fileID: 2100000, guid: ef72ccc23e780c34f89c7f487702775f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | port blue
+    second: {fileID: 2100000, guid: 8f029f8a33ddbc74e95783fd4d264f4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | safety yellow
+    second: {fileID: 2100000, guid: 9e3226572ab74f343a4d2a069725cb02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RTG | tyre rubber
+    second: {fileID: 2100000, guid: c3373816c97cdba48a94df87c8379a51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rubber
+    second: {fileID: 2100000, guid: 85b936f3910223b419a2fdf97d56a97d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Safety _ yellow
+    second: {fileID: 2100000, guid: f261ea79c0524414d80f418f27f026ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Safety | yellow
+    second: {fileID: 2100000, guid: f261ea79c0524414d80f418f27f026ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel _ graphite
+    second: {fileID: 2100000, guid: 927d7915e04b5614cbe86819a13481cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel | graphite
+    second: {fileID: 2100000, guid: 927d7915e04b5614cbe86819a13481cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VR _ clear floor glazing
+    second: {fileID: 2100000, guid: 59b0a5c7b7d8eb94fa9f781d86becf59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VR | clear floor glazing
+    second: {fileID: 2100000, guid: 59b0a5c7b7d8eb94fa9f781d86becf59, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 0
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

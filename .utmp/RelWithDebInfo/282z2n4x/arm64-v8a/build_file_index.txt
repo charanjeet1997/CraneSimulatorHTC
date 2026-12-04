@@ -1,0 +1,2 @@
+D:\Charanjeet\Unity\VRProjects\VRCraneSimulatorHTC\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+D:\Charanjeet\Unity\VRProjects\VRCraneSimulatorHTC\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt
