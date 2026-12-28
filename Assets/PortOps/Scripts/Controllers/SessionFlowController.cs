@@ -1,9 +1,11 @@
 using System.Collections;
+using Games.InternetService;
 using Games.WorldSystem;
 using PortOps.Managers;
 using ServiceLocatorFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UISystem;
 
 namespace PortOps.Controllers
 {
@@ -29,6 +31,7 @@ namespace PortOps.Controllers
 
         private void OnDestroy()
         {
+            StopWaitingForNetwork();
             if (ServiceLocator.Current != null && ServiceLocator.Current.Has<SessionFlowController>())
                 ServiceLocator.Current.Unregister<SessionFlowController>();
         }
@@ -37,11 +40,56 @@ namespace PortOps.Controllers
 
         private void Start()
         {
-            if (!cameFromLobby && redirectToLobbyWhenStartedDirectly) { SceneManager.LoadScene(SceneFlow.Lobby); return; } // always pick mode/crane first
+            if (!cameFromLobby && redirectToLobbyWhenStartedDirectly) { BeginNetworkCheckedStartup(); return; } // app start: network check, then lobby
             if (!cameFromLobby && useOverrideWhenStartedDirectly) SessionContext.Current.Crane = editorCraneOverride; // pressing Play in Gameplay
             cameFromLobby = false;
             StartCoroutine(Load(SessionContext.Current.Crane));
         }
+
+        // ------------------------------------------------------------ startup network check
+        private bool waitingForNetwork, startupContinued;
+
+        /// <summary>App start: continue to the lobby only once the network is reachable; otherwise show NoNetworkPopup and keep checking.</summary>
+        private void BeginNetworkCheckedStartup()
+        {
+            var network = InternetServiceManager.EnsureInstance();
+            if (network.currentInternetStatus == InternetStatus.Reachable) { ContinueStartup(); return; }
+            InternetServiceManager.onInternetStatusChanged += OnNetworkStatusChanged;
+            waitingForNetwork = true;
+            if (network.currentInternetStatus == InternetStatus.NotReachable) SetNoNetworkPopup(true); // None = first check still running: no popup yet
+        }
+
+        private void OnNetworkStatusChanged(InternetStatus status)
+        {
+            if (status == InternetStatus.NotReachable) { SetNoNetworkPopup(true); return; }
+            if (status != InternetStatus.Reachable) return;
+            StopWaitingForNetwork();
+            SetNoNetworkPopup(false);
+            ContinueStartup();
+        }
+
+        private void ContinueStartup()
+        {
+            if (startupContinued) return; // never load the lobby twice
+            startupContinued = true;
+            SceneManager.LoadScene(SceneFlow.Lobby);
+        }
+
+        private void StopWaitingForNetwork()
+        {
+            if (!waitingForNetwork) return;
+            InternetServiceManager.onInternetStatusChanged -= OnNetworkStatusChanged;
+            waitingForNetwork = false;
+        }
+
+        private static void SetNoNetworkPopup(bool visible)
+        {
+            var views = ViewController.Instance;
+            if (!views) { Debug.LogWarning("[PortOps] No ViewController in the scene: cannot show NoNetworkPopup"); return; }
+            if (visible) views.ShowPopup(PopupName.NoNetworkPopup); else views.HidePopup(PopupName.NoNetworkPopup);
+        }
+
+        private void OnDisable() => StopWaitingForNetwork();
 
         public void Restart()
         {

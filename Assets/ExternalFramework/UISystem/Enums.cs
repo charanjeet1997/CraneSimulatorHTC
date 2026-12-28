@@ -7,6 +7,7 @@ namespace UISystem
         WarningPopup,
         VectorPause = 100,
         VectorCompletion = 101,
+        NoNetworkPopup,
     }
     public enum ScreenName
     {

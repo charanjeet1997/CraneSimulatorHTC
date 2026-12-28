@@ -24,12 +24,16 @@ namespace Games.InternetService
         #region PUBLIC_VARS
         public static InternetServiceManager instance;
         public InternetStatus currentInternetStatus;
-        public string connectionUrl;
+        public string connectionUrl = DefaultConnectionUrl;
         public bool manualConnection;
-        public float internetCheckTimeInterval;
+        [Tooltip("Seconds between checks. Never 0: the check loop would run every frame.")]
+        public float internetCheckTimeInterval = DefaultCheckTimeInterval;
         #endregion
 
         #region PRIVATE_VARS
+        private const string DefaultConnectionUrl = "https://www.google.com";
+        private const float DefaultCheckTimeInterval = 3f;
+        private const float MinimumCheckTimeInterval = 0.5f;
         WaitForSeconds ticks;
         
         #endregion
@@ -44,13 +48,20 @@ namespace Games.InternetService
             }
             instance = this;
             // DontDestroyOnLoad(gameObject);
+            if (string.IsNullOrWhiteSpace(connectionUrl)) connectionUrl = DefaultConnectionUrl;
+            if (internetCheckTimeInterval <= 0f) internetCheckTimeInterval = DefaultCheckTimeInterval;
         }
 
         private void Start()
         {
-            ticks = new WaitForSeconds(internetCheckTimeInterval);
+            ticks = new WaitForSeconds(Mathf.Max(MinimumCheckTimeInterval, internetCheckTimeInterval));
             currentInternetStatus = InternetStatus.None;
             StartCoroutine(CheckForInternetConnectivity());
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this) instance = null;
         }
 
         #endregion
@@ -59,6 +70,14 @@ namespace Games.InternetService
         #endregion
 
         #region PUBLIC_METHODS
+        /// <summary>Returns the instance in the scene, or creates one on a new GameObject when none is placed.</summary>
+        public static InternetServiceManager EnsureInstance()
+        {
+            if (instance != null) return instance;
+            var existing = FindFirstObjectByType<InternetServiceManager>();
+            if (existing != null) return existing;
+            return new GameObject(nameof(InternetServiceManager)).AddComponent<InternetServiceManager>();
+        }
         #endregion
         
         #region InternetServicesRegion
@@ -89,7 +108,7 @@ namespace Games.InternetService
         {
             if (response != null)
             {
-                if (response.StatusCode == 200 || response.StatusCode == 304)
+                if ((response.StatusCode >= 200 && response.StatusCode < 300) || response.StatusCode == 304)
                 {
                     if(currentInternetStatus!=InternetStatus.Reachable)
                     {

@@ -49,6 +49,7 @@ namespace PortOps.EditorTools
                 new EditorBuildSettingsScene($"{SceneDir}/{SceneFlow.StsEnv}.unity", true),
                 new EditorBuildSettingsScene($"{SceneDir}/{SceneFlow.RtgEnv}.unity", true)
             };
+            NoNetworkPopupSetup.Apply(); // Gameplay was recreated: re-add the startup NoNetworkPopup + ViewController
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene($"{SceneDir}/{SceneFlow.Lobby}.unity");
             Debug.Log("[PortOps] Built Lobby, Gameplay, STS_Env, RTG_Env + world prefabs. Run 'PORT OPS/Bake Lighting' for baked GI. " +

@@ -105,11 +105,13 @@ namespace UISystem
             //
             // }
             
+#if ENABLE_LEGACY_INPUT_MANAGER // Input.deviceOrientation throws when only the new Input System is active
             if (currentDeviceOrientation != Input.deviceOrientation)
             {
                 currentDeviceOrientation = Input.deviceOrientation;
-                currentView.OnOrientationChange(currentDeviceOrientation);
+                currentView?.OnOrientationChange(currentDeviceOrientation);
             }
+#endif
         }
 
         int GetScreenIndex(ScreenName screen)
@@ -148,7 +150,9 @@ namespace UISystem
                 ChangeScreen(initScreen);
             }
 
+#if ENABLE_LEGACY_INPUT_MANAGER
             currentDeviceOrientation = Input.deviceOrientation;
+#endif
             // popups[GetPopupIndex(PopupName.LoadingPopup)].popup.Show();
 
         }
