@@ -50,13 +50,73 @@ namespace PortOps.Controllers
         private bool waitingForNetwork, startupContinued;
 
         /// <summary>App start: continue to the lobby only once the network is reachable; otherwise show NoNetworkPopup and keep checking.</summary>
+        #if UNITY_ANDROID && !UNITY_EDITOR
+        private IEnumerator CheckHeadsetConnection()
+        {
+            var eye = Camera.main ?? FindFirstObjectByType<Camera>();
+            var panel = new GameObject("Crane startup", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.Image));
+            var canvas = panel.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = eye;
+            var rect = (RectTransform)panel.transform;
+            if (eye) rect.SetParent(eye.transform, false);
+            rect.localPosition = new Vector3(0, 0, 1.8f);
+            rect.localScale = Vector3.one * .0014f;
+            rect.sizeDelta = new Vector2(820, 240);
+            panel.GetComponent<UnityEngine.UI.Image>().color = new Color(.025f, .077f, .13f, 1);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            UnityEngine.UI.Text Line(float y, int size, Color color)
+            {
+                var label = new GameObject("Status", typeof(RectTransform), typeof(UnityEngine.UI.Text)).GetComponent<UnityEngine.UI.Text>();
+                label.rectTransform.SetParent(rect, false);
+                label.rectTransform.sizeDelta = new Vector2(790, 110);
+                label.rectTransform.anchoredPosition = new Vector2(0,y);
+                label.font = font;
+                label.fontSize = size;
+                label.alignment = TextAnchor.MiddleCenter;
+                label.color = color;
+                label.raycastTarget = false;
+                return label;
+            }
+            Line(56, 36, new Color(.3f,.87f,.85f)).text = "CRANE SIMULATOR";
+            var status = Line(-33, 30, Color.white);
+            status.text = "Checking internet connection...";
+            Debug.Log("[PortOps] Checking connectivity on headset. Camera: " + eye);
+            yield return null;
+            while (!startupContinued)
+            {
+                using (var req = UnityEngine.Networking.UnityWebRequest.Get("https://www.google.com/generate_204"))
+                {
+                    req.timeout = 6;
+                    req.redirectLimit = 0;
+                    yield return req.SendWebRequest();
+                    if (req.responseCode == 204 && req.result == UnityEngine.Networking.UnityWebRequest.Result.Success)
+                    {
+                        status.text = "Opening the port lobby...";
+                        yield return null;
+                        Debug.Log("[PortOps] Online. Opening PortLobby.");
+                        ContinueStartup();
+                        yield break;
+                    }
+                    Debug.LogWarning("[PortOps] Connection check: " + req.responseCode + " " + req.error);
+                }
+                status.text = "Please check your internet connection and try again.\nRetrying automatically...";
+                yield return new WaitForSecondsRealtime(3);
+            }
+        }
+        #endif
+
         private void BeginNetworkCheckedStartup()
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            StartCoroutine(CheckHeadsetConnection());
+#else
             var network = InternetServiceManager.EnsureInstance();
             if (network.currentInternetStatus == InternetStatus.Reachable) { ContinueStartup(); return; }
             InternetServiceManager.onInternetStatusChanged += OnNetworkStatusChanged;
             waitingForNetwork = true;
             if (network.currentInternetStatus == InternetStatus.NotReachable) SetNoNetworkPopup(true); // None = first check still running: no popup yet
+#endif
         }
 
         private void OnNetworkStatusChanged(InternetStatus status)

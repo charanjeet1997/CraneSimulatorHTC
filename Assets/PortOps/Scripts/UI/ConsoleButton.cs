@@ -20,6 +20,13 @@ namespace PortOps.UI
         private XRSimpleInteractable interactable;
         private MaterialPropertyBlock mpb;
         private Vector3 capRest;
+        private Vector3 reachOffset;
+
+        internal void SetReachOffset(Vector3 worldOffset)
+        {
+            if (cap && !cap.transform.IsChildOf(transform))
+                reachOffset = cap.transform.parent.InverseTransformVector(worldOffset);
+        }
         private float pressedUntil;
         private bool hovered;
 
@@ -54,7 +61,7 @@ namespace PortOps.UI
             // press along this button's own down axis, so imported caps with a different local frame still travel inwards
             var p = cap.transform.parent;
             Vector3 down = p ? p.InverseTransformVector(-transform.up * travel) : -Vector3.up * travel;
-            cap.transform.localPosition = capRest + (pressed ? down : Vector3.zero);
+            cap.transform.localPosition = capRest + reachOffset + (pressed ? down : Vector3.zero);
             float pulse = Highlighted ? 0.5f + 0.5f * Mathf.Sin(Time.time * 6f) : 0f;
             var c = baseColor * (hovered ? 1.35f : 1f);
             cap.GetPropertyBlock(mpb);

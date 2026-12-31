@@ -32,7 +32,72 @@ namespace PortOps.UI
 
         public void ConfigureData(OnboardingDefinition d, CraneInputReader i, TMP_Text meterText) { definition = d; input = i; meter = meterText; }
 
-        private void Start()
+        private bool checking;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private static bool onlineThisLaunch;
+
+        private System.Collections.IEnumerator Start()
+        {
+            Debug.Log("[PortOps] PortLobby loaded");
+            checking = !onlineThisLaunch;
+            if (checking)
+            {
+                Open();
+                title.text = "Crane Simulator";
+                body.text = "Checking internet connection...";
+                pageLabel.text = "STARTUP";
+                if (meter) meter.text = "";
+                foreach (var button in panel.GetComponentsInChildren<Button>(true)) button.interactable = false;
+            }
+            else ShowLobby();
+
+            StartCoroutine(AlignAfterTracking());
+            while (checking)
+            {
+                using (var request = UnityEngine.Networking.UnityWebRequest.Get("https://www.google.com/generate_204"))
+                {
+                    request.timeout = 6;
+                    request.redirectLimit = 0;
+                    yield return request.SendWebRequest();
+                    if (request.result == UnityEngine.Networking.UnityWebRequest.Result.Success && request.responseCode == 204)
+                    {
+                        checking = false;
+                        onlineThisLaunch = true;
+                        foreach (var button in panel.GetComponentsInChildren<Button>(true)) button.interactable = true;
+                        ShowLobby();
+                        Debug.Log("[PortOps] Lobby ready");
+                        yield break;
+                    }
+                    Debug.LogWarning("[PortOps] Connectivity check failed: " + request.responseCode + " " + request.error);
+                }
+                body.text = "Please check your internet connection and try again.\n\nRetrying automatically...";
+                yield return new WaitForSecondsRealtime(3);
+            }
+        }
+        private System.Collections.IEnumerator AlignAfterTracking()
+        {
+            // Align the two world-space panels once, after tracking starts.
+            while (true)
+            {
+                yield return null;
+                var eye = Camera.main;
+                if (!eye) continue;
+                var head = UnityEngine.XR.InputDevices.GetDeviceAtXRNode(UnityEngine.XR.XRNode.Head);
+                bool tracked;
+                if (!head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out tracked) || !tracked) continue;
+                var facing = Vector3.ProjectOnPlane(eye.transform.forward, Vector3.up).normalized;
+                if (facing.sqrMagnitude < .5f) facing = Vector3.forward;
+                var center = eye.transform.position + facing * 1.8f - Vector3.up * .08f;
+                transform.SetPositionAndRotation(center, Quaternion.LookRotation(facing));
+                menu.transform.SetPositionAndRotation(center, transform.rotation);
+                Debug.Log("[PortOps] Lobby positioned at " + center + " eye " + eye.transform.position);
+                break;
+            }
+        }
+#else
+        private void Start() => ShowLobby();
+#endif
+        private void ShowLobby()
         {
             if (PlayerPrefs.GetInt(SeenKey, 0) == 0) Open(); else Close(false);
         }
@@ -40,7 +105,7 @@ namespace PortOps.UI
         public void Open() { page = 0; doneAt = -1f; panel.SetActive(true); if (menu) menu.SetActive(false); }
         public void Next() => nextPressed = true;   // NEXT button: completes "PressNext" pages, otherwise skips the page
         public void Back() { if (page > 0) { page--; doneAt = -1f; } }
-        public void Skip() => Close(true);
+        public void Skip() { if (!checking) Close(true); }
 
         private void Close(bool remember)
         {
@@ -51,7 +116,7 @@ namespace PortOps.UI
 
         private void Update()
         {
-            if (!panel.activeSelf || definition == null || definition.pages.Count == 0) return;
+            if (checking || !panel.activeSelf || definition == null || definition.pages.Count == 0) return;
             if (input) input.Poll();
             var p = definition.pages[page];
 

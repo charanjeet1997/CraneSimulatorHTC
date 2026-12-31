@@ -21,6 +21,10 @@ namespace PortOps.Presentation
         private void Awake()
         {
             cam = GetComponent<Camera>();
+            cam.allowMSAA = false;
+            cam.allowHDR = false;
+            var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (data) { data.renderShadows = false; data.renderPostProcessing = false; }
             cam.enabled = false;               // rendered manually at the configured rate
             cam.targetTexture = target;
             cam.farClipPlane = farClip;
@@ -29,7 +33,7 @@ namespace PortOps.Presentation
 
         private void LateUpdate()
         {
-            if (!target || Time.unscaledTime < next) return;
+            if (!target || !Application.isFocused || Time.unscaledTime < next) return;
             next = Time.unscaledTime + 1f / framesPerSecond;
             cam.Render();
         }
