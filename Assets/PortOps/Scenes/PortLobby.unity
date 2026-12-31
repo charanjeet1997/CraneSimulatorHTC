@@ -50865,9 +50865,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Games.InternetService.InternetServiceManager
   currentInternetStatus: 0
-  connectionUrl: https://www.google.com
+  connectionUrl: 
   manualConnection: 0
-  internetCheckTimeInterval: 3
+  internetCheckTimeInterval: 1
 --- !u!1 &1110934639
 GameObject:
   m_ObjectHideFlags: 0
@@ -67112,6 +67112,7 @@ MonoBehaviour:
   checkInterval: 10
   connectingSeconds: 8
   reconnectSeconds: 2
+  networkQuitSeconds: 5
   xrRig: {fileID: 770851613}
   locomotion: {fileID: 770851614}
 --- !u!114 &2096233627

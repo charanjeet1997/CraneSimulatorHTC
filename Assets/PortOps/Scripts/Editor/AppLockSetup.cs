@@ -239,7 +239,7 @@ namespace PortOps.EditorTools
         {
             RectTransform content = PopupCanvas(PopupName.NoNetworkPopup, 360f);
             Text("Title", content, 56f, Color.white, "Not Connected to Network", 0.5f, 0.8f, FontStyles.Bold);
-            Text("Body", content, 34f, Soft, "Connect to network to continue", 0.24f, 0.48f);
+            Text("Body", content, 34f, Soft, "The app will close. Please check the network connection.", 0.24f, 0.48f);
             return SavePopup(content.parent.gameObject.AddComponent<NoNetworkPopup>());
         }
 

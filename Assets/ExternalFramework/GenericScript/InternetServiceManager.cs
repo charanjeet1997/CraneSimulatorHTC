@@ -24,17 +24,16 @@ namespace Games.InternetService
         #region PUBLIC_VARS
         public static InternetServiceManager instance;
         public InternetStatus currentInternetStatus;
-        public string connectionUrl = DefaultConnectionUrl;
+        [Tooltip("Optional address to test. Empty: only the network connection of the device is checked, and nothing is requested.")]
+        public string connectionUrl;
         public bool manualConnection;
         [Tooltip("Seconds between checks. Never 0: the check loop would run every frame.")]
         public float internetCheckTimeInterval = DefaultCheckTimeInterval;
         #endregion
 
         #region PRIVATE_VARS
-        private const string DefaultConnectionUrl = "https://www.google.com";
-        private const float DefaultCheckTimeInterval = 3f;
+        private const float DefaultCheckTimeInterval = 1f;
         private const float MinimumCheckTimeInterval = 0.5f;
-        WaitForSeconds ticks;
         
         #endregion
         
@@ -48,13 +47,11 @@ namespace Games.InternetService
             }
             instance = this;
             // DontDestroyOnLoad(gameObject);
-            if (string.IsNullOrWhiteSpace(connectionUrl)) connectionUrl = DefaultConnectionUrl;
             if (internetCheckTimeInterval <= 0f) internetCheckTimeInterval = DefaultCheckTimeInterval;
         }
 
         private void Start()
         {
-            ticks = new WaitForSeconds(Mathf.Max(MinimumCheckTimeInterval, internetCheckTimeInterval));
             currentInternetStatus = InternetStatus.None;
             StartCoroutine(CheckForInternetConnectivity());
         }
@@ -89,51 +86,44 @@ namespace Games.InternetService
                 {
                     onInternetStatusChanged?.Invoke(currentInternetStatus);
                 }
+                else if (Application.internetReachability == NetworkReachability.NotReachable)
+                {
+                    SetStatus(InternetStatus.NotReachable); // Wi-Fi is off: no need to wait for a request
+                }
+                else if (string.IsNullOrWhiteSpace(connectionUrl))
+                {
+                    SetStatus(InternetStatus.Reachable);
+                }
                 else
                 {
                     StartCoroutine(GetService(connectionUrl));
                 }
-                yield return ticks;
+                // Realtime: the network is also checked while the game is paused.
+                yield return new WaitForSecondsRealtime(Mathf.Max(MinimumCheckTimeInterval, internetCheckTimeInterval));
             }
         }
         IEnumerator GetService(string getURL)
         {
             HTTPRequest request = new HTTPRequest(new Uri(getURL), HTTPMethods.Get, OnRequestFinished);
             request.ConnectTimeout = TimeSpan.FromSeconds(5);
+            request.Timeout = TimeSpan.FromSeconds(5); // a lost connection would otherwise answer much later
+            request.DisableCache = true;
             request.Send();
             yield return StartCoroutine(request);
         }
 
         void OnRequestFinished(BestHTTP.HTTPRequest request, BestHTTP.HTTPResponse response)
         {
-            if (response != null)
-            {
-                if ((response.StatusCode >= 200 && response.StatusCode < 300) || response.StatusCode == 304)
-                {
-                    if(currentInternetStatus!=InternetStatus.Reachable)
-                    {
-                        currentInternetStatus = InternetStatus.Reachable;
-                        onInternetStatusChanged?.Invoke(currentInternetStatus);
-                    }
-                }
-                else
-                {
-                    if(currentInternetStatus!=InternetStatus.NotReachable)
-                    {
-                        currentInternetStatus = InternetStatus.NotReachable;
-                        onInternetStatusChanged?.Invoke(currentInternetStatus);
-                    }
-                    
-                }
-            }
-            else
-            {
-                if(currentInternetStatus!=InternetStatus.NotReachable)
-                    {
-                        currentInternetStatus = InternetStatus.NotReachable;
-                        onInternetStatusChanged?.Invoke(currentInternetStatus);
-                    }
-            }
+            bool reachable = response != null &&
+                             ((response.StatusCode >= 200 && response.StatusCode < 300) || response.StatusCode == 304);
+            SetStatus(reachable ? InternetStatus.Reachable : InternetStatus.NotReachable);
+        }
+
+        void SetStatus(InternetStatus status)
+        {
+            if (currentInternetStatus == status) return;
+            currentInternetStatus = status;
+            onInternetStatusChanged?.Invoke(status);
         }
         #endregion
     }
