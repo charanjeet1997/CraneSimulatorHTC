@@ -8,6 +8,7 @@ namespace UISystem
         VectorPause = 100,
         VectorCompletion = 101,
         NoNetworkPopup,
+        AppLockedPopup,
     }
     public enum ScreenName
     {
@@ -39,6 +40,14 @@ namespace UISystem
         ContainerInventoryScreen,
         CraneInventoryScreen,
         VectorGameplay = 100,
+        MainMenuScreen = 200,
+        StageSelectionScreen,
+        ControlsScreen,
+        SettingsScreen,
+        TrainingScreen,
+        PauseScreen,
+        StageCompleteScreen,
+        ResultsScreen = 207,
     }
 }
 public enum InputType

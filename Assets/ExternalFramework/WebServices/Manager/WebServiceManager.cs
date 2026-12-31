@@ -1,31 +1,24 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using ServiceLocatorFramework;
 using UnityEngine;
 
+/// <summary>Gives the rest of the project access to the ServerData asset.</summary>
+[DisallowMultipleComponent]
 public class WebServiceManager : MonoBehaviour
 {
-    public ServerData webServiceData;
+    [Header("Data Source")]
+    [SerializeField] private ServerData webServiceData;
 
-    private void OnEnable()
+    public ServerData ServerData => webServiceData;
+
+    #region UNITY_LIFECYCLE
+    private void Awake()
     {
-        ServiceLocator.Current.Register<WebServiceManager>(this);
+        ServiceLocator.Current.Register(this);
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
         ServiceLocator.Current.Unregister<WebServiceManager>();
     }
-
-    public string PrepareUrl(EndPointName endPointName)
-    {
-        if (webServiceData == null)
-        {
-            Debug.LogError("[WebServiceManager] ServerData not assigned!");
-            return string.Empty;
-        }
-        return webServiceData.PrepareUrl(endPointName);
-    }
-    
+    #endregion
 }

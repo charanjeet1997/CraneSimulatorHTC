@@ -9,7 +9,10 @@ namespace UISystem
         public static ViewController Instance;
         Screen currentView;
         Screen previousView;
+        Popup currentPopup;
         [SerializeField] ScreenName initScreen;
+        [Tooltip("Shown first. The first screen opens when this popup closes.")]
+        [SerializeField] PopupName initPopup;
 
 
         [SerializeField] List<ScreenView> screens = new List<ScreenView>();
@@ -33,6 +36,13 @@ namespace UISystem
             public Popup popup;
             public PopupName popupName;
         }
+
+        public Screen CurrentScreen => currentView;
+        /// <summary>Shown instead of the current screen, or null.</summary>
+        public Popup CurrentPopup => currentPopup;
+        public ScreenName CurrentScreenName { get; private set; }
+        public ScreenName PreviousScreenName { get; private set; }
+
         void Awake()
         {
             Instance = this;
@@ -43,16 +53,29 @@ namespace UISystem
         void Start() => Init();
         
 
+        /// <summary>Shows the popup instead of the current screen or popup.</summary>
         public void ShowPopup(PopupName popupName)
         {
-            Debug.Log(popupName);
-            popups[GetPopupIndex(popupName)].popup.Show();
+            Popup popup = popups[GetPopupIndex(popupName)].popup;
+            if (popup == currentPopup) return;
+
+            if (currentPopup != null) currentPopup.Hide();
+            else if (currentView != null) currentView.Hide();
+            currentPopup = popup;
+            currentPopup.Show();
         }
-        
-        public void HidePopup(PopupName popupName)
+
+        /// <summary>Closes the visible popup and returns to the current screen.</summary>
+        public void HidePopup()
         {
-            popups[GetPopupIndex(popupName)].popup.Hide();
+            if (currentPopup == null) return;
+            currentPopup.Hide();
+            currentPopup = null;
+            if (currentView != null) currentView.Show();
         }
+
+        public T GetPopup<T>(PopupName popupName) where T : Popup => (T)popups[GetPopupIndex(popupName)].popup;
+
         public void ShowToast(string description, float delay = 3)
         {
             toast.Fill(description);
@@ -60,19 +83,18 @@ namespace UISystem
         }
         public void ChangeScreen(ScreenName screen)
         {
+            if (screen == CurrentScreenName) return;
+
             if (currentView != null)
             {
                 previousView = currentView;
                 previousView.Hide();
-                currentView = screens[GetScreenIndex(screen)].screen;
-                //currentView.previousScreen = screens.Find(x => x.screen == previousView).screenName;
-                currentView.Show();
             }
-            else
-            {
-                currentView = screens[GetScreenIndex(screen)].screen;
-                currentView.Show();
-            }
+            PreviousScreenName = CurrentScreenName;
+            CurrentScreenName = screen;
+            currentView = screens[GetScreenIndex(screen)].screen;
+            // Behind a popup it opens when the popup closes.
+            if (currentPopup == null) currentView.Show();
 
             UnityEngine.Screen.orientation = currentView.preferredOrientation;
             currentView.OnOrientationChange(currentDeviceOrientation);
@@ -145,6 +167,10 @@ namespace UISystem
                 popups[indexOfpopup].popup.Disable();
             }
 
+            if (initPopup != PopupName.None)
+            {
+                ShowPopup(initPopup);
+            }
             if (initScreen != ScreenName.None)
             {
                 ChangeScreen(initScreen);
@@ -153,7 +179,6 @@ namespace UISystem
 #if ENABLE_LEGACY_INPUT_MANAGER
             currentDeviceOrientation = Input.deviceOrientation;
 #endif
-            // popups[GetPopupIndex(PopupName.LoadingPopup)].popup.Show();
 
         }
 

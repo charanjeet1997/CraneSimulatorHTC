@@ -34,6 +34,7 @@ namespace PortOps.Training
         private MissionDefinition mission;
         private JobController builtFor;
         private bool sessionStepsDone;
+        private SessionFlowController _flowController;
 
         public MissionDefinition Mission => mission;
         public MissionStepState Current { get; private set; }
@@ -53,6 +54,8 @@ namespace PortOps.Training
         private void Update()
         {
             if (!crane || !scenario) return;
+            if (_flowController == null) ServiceLocatorFramework.ServiceLocator.Current.IsExist(out _flowController);
+            if (_flowController && _flowController.Paused) return; // the step waits
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.enterKey.wasPressedThisFrame) Ack();
 
             var job = scenario.CurrentJob;

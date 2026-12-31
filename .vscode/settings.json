@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CraneSimulatorHTC.slnx"
+    "dotnet.defaultSolution": "VRCraneSimulatorHTC.slnx"
 }

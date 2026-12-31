@@ -1,20 +1,13 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
-public class EndPointData
-{
-    public EndPointName endPointName;
-    public string endPointUrl;
-    public bool usePrefix = true;
-}
 public enum ServerType
 {
     Local,
     Live
 }
+
 public enum EndPointName
 {
     CCTVData = 0,
@@ -36,124 +29,69 @@ public enum EndPointName
     TwinAuthTwoFactor = 13,
     TwinAuthMe = 14,
     TwinAuthLogout = 15,
-    ContainerInventorySnapshot = 16
+    ContainerInventorySnapshot = 16,
+
+    /// <summary>May this app be used? See VRAuthManager.</summary>
+    VRAuth = 17
 }
+
+[Serializable]
+public class EndPointData
+{
+    public EndPointName endPointName;
+    [Tooltip("Path after the prefix, for example /vr/auth")]
+    public string endPointUrl;
+    public bool usePrefix = true;
+}
+
 [Serializable]
 public class ServerConfig
 {
-    public string url;
-    public string secretKey;
-    public string accessToken;
     public ServerType serverType;
+    [Tooltip("Base address, for example https://example.com")]
+    public string url;
+    [Tooltip("Sent as X-Access-Token.")]
+    public string accessToken;
+    [Tooltip("Sent as X-Secret-Key. Anything here can be read from a build.")]
+    public string secretKey;
 }
 
-[CreateAssetMenu(menuName = "Data/ServerData")]
+/// <summary>Server addresses, keys and endpoints of the REST API.</summary>
+[CreateAssetMenu(menuName = "Data/ServerData", fileName = "ServerData")]
 public class ServerData : ScriptableObject
 {
-    public ServerConfig[] serverConfigs;
-    public string apiPrefix = "/api/v1";
-    
-    [HideInInspector]
-    public string currentUrl;
+    [Header("Servers")]
+    [Tooltip("The server that is used.")]
     public ServerType serverType;
-    public List<EndPointData> endPointDatas;
-    public void OnEnable()
-    {
-        Validata();
-    }
-    public void Validata()
-    {
-        ChangeUrl(serverType);
-    }
-    
-    public void ChangeUrl(ServerType serverType)
-    {
-        ServerConfig config = Array.Find(serverConfigs, s => s.serverType == serverType);
-        currentUrl = config.url;
-    }
+    public List<ServerConfig> serverConfigs = new List<ServerConfig>();
 
-    public ServerConfig GetServerConfig()
-    {
-        return Array.Find(serverConfigs, s => s.serverType == serverType);
-    }
+    [Header("Endpoints")]
+    public string apiPrefix = "/api/v1";
+    public List<EndPointData> endPointDatas = new List<EndPointData>();
 
+    #region PUBLIC_METHODS
+    public ServerConfig GetServerConfig() => serverConfigs.Find(config => config.serverType == serverType);
+
+    /// <summary>Full address of the endpoint, or an empty string when the server or endpoint is not set up.</summary>
     public string PrepareUrl(EndPointName endPointName)
     {
-        return GetFullUrl(endPointName);
-    }
-
-    public string GetFullUrl(EndPointName name)
-    {
-        ChangeUrl(serverType);
-        EndPointData data = endPointDatas != null ? endPointDatas.Find(e => e.endPointName == name) : null;
-        if (data == null)
-        {
-            if (name == EndPointName.VTSWeather)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/data-feed/vts/weather";
-            }
-            if (name == EndPointName.VTSTide)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/data-feed/vts/tide";
-            }
-            if (name == EndPointName.PlotDetail)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/data-feed/plot/detail";
-            }
-            if (name == EndPointName.AnchorageNotifications)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/anchorage-notifications";
-            }
-            if (name == EndPointName.PortGPTChat)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/port-gpt";
-            }
-            if (name == EndPointName.TwinAlerts)
-            {
-                string normPrefix = string.IsNullOrEmpty(apiPrefix) ? "" : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-                string baseWithSlash = currentUrl.EndsWith("/") ? currentUrl.Substring(0, currentUrl.Length - 1) : currentUrl;
-                return $"{baseWithSlash}{normPrefix}/twin/alerts";
-            }
-            // Twin auth endpoints. Fallbacks so authentication still works if the asset has not
-            // been populated yet; adding them to endPointDatas overrides these.
-            if (name == EndPointName.TwinAuthLogin) return BuildPrefixedUrl("/twin/auth/login");
-            if (name == EndPointName.TwinAuthTwoFactor) return BuildPrefixedUrl("/twin/auth/two-factor");
-            if (name == EndPointName.TwinAuthMe) return BuildPrefixedUrl("/twin/auth/me");
-            if (name == EndPointName.TwinAuthLogout) return BuildPrefixedUrl("/twin/auth/logout");
-            if (name == EndPointName.ContainerInventorySnapshot) return BuildPrefixedUrl("/container-inventory/snapshot");
-
-            Debug.LogError($"Endpoint {name} not found in ServerData!");
+        ServerConfig config = GetServerConfig();
+        EndPointData endPoint = endPointDatas.Find(data => data.endPointName == endPointName);
+        if (config == null || string.IsNullOrWhiteSpace(config.url) ||
+            endPoint == null || string.IsNullOrWhiteSpace(endPoint.endPointUrl))
             return string.Empty;
-        }
 
-        string prefix = data.usePrefix ? apiPrefix : "";
-        return currentUrl + prefix + data.endPointUrl;
+        string prefix = endPoint.usePrefix ? NormalizePath(apiPrefix) : string.Empty;
+        return config.url.Trim().TrimEnd('/') + prefix + NormalizePath(endPoint.endPointUrl);
     }
+    #endregion
 
-    /// <summary>
-    /// Joins the current base url, the api prefix and a relative path, normalising the slashes.
-    /// Same composition the per-endpoint fallbacks above perform inline.
-    /// </summary>
-    private string BuildPrefixedUrl(string relativePath)
+    #region PRIVATE_METHODS
+    /// <summary>One slash in front and none at the end, however it was typed.</summary>
+    private static string NormalizePath(string part)
     {
-        string normPrefix = string.IsNullOrEmpty(apiPrefix)
-            ? string.Empty
-            : (apiPrefix.StartsWith("/") ? apiPrefix : "/" + apiPrefix);
-
-        string baseWithoutSlash = currentUrl.EndsWith("/")
-            ? currentUrl.Substring(0, currentUrl.Length - 1)
-            : currentUrl;
-
-        return $"{baseWithoutSlash}{normPrefix}{relativePath}";
+        part = (part ?? string.Empty).Trim().Trim('/');
+        return part.Length == 0 ? string.Empty : "/" + part;
     }
+    #endregion
 }
